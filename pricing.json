@@ -965,6 +965,12 @@
     "cacheRead": 0.1,
     "cacheWrite": 0
   },
+  "minimax-m4": {
+    "input": 0.8,
+    "output": 3.1,
+    "cacheRead": 0.05,
+    "cacheWrite": 0
+  },
   "minimax-m3": {
     "input": 0.6,
     "output": 2.4,
