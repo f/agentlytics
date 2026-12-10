@@ -148,3 +148,5 @@ public/assets/
 public/index.html
 
 .DS_Store
+rulite-backend/target/
+node_modules/
