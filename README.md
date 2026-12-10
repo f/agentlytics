@@ -237,3 +237,16 @@ See **[CONTRIBUTING.md](CONTRIBUTING.md)** for development setup, editor adapter
 ## License
 
 MIT — Built by [@f](https://github.com/f)
+
+## Experimental: rullite snapshot backend for dashboard analytics
+
+An optional backend (in `rulite-backend/`, ISC) can serve the
+unfiltered overview aggregates from a [rullite](https://github.com/AIKitLLC/rul-sqlite)
+columnar snapshot instead of SQL `GROUP BY` queries. It is off by
+default; SQLite remains the source of truth. Enable with
+`AGENTLYTICS_RULLITE=1` after building the backend
+(`cd rulite-backend && cargo build --release`). Measured at
+200k chats: the full overview query set runs ~13–14× faster after
+a one-time ~1.7 s snapshot load, with an exact-equality gate
+against the project's own SQL — see `RULITE_BENCH.md` for the
+full, scoped report.

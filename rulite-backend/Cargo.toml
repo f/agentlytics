@@ -1,0 +1,14 @@
+[package]
+name = "agentlytics-rulite-backend"
+version = "0.1.0"
+edition = "2021"
+description = "Experimental optional rullite snapshot backend for agentlytics dashboard analytics (SQLite stays default and source of truth)."
+license = "ISC"
+
+[dependencies]
+rusqlite = { version = "0.32", features = ["bundled"] }
+rulite-kernels = { git = "https://github.com/AIKitLLC/rul-sqlite", rev = "b254592b6a29ce7afd4150eb2bbd7a9f671754b6" }
+rulite-columns = { git = "https://github.com/AIKitLLC/rul-sqlite", rev = "b254592b6a29ce7afd4150eb2bbd7a9f671754b6" }
+
+[profile.release]
+opt-level = 3

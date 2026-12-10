@@ -485,6 +485,41 @@ function countCachedChats(opts = {}) {
 }
 
 function getCachedOverview(opts = {}) {
+  // Optional rullite backend (experimental): the UNFILTERED
+  // overview can be served from a rullite columnar snapshot when
+  // AGENTLYTICS_RULLITE=1 and the backend binary is built (see
+  // rulite-backend/ and RULITE_BENCH.md). Any filter, any error, or
+  // a missing binary falls through to the SQLite path below —
+  // SQLite remains the default and the source of truth.
+  if (!opts || Object.keys(opts).length === 0) {
+    try {
+      const { ruliteAvailable, getOverviewViaRullite } = require('./rulite-cache');
+      if (ruliteAvailable()) {
+        const r = getOverviewViaRullite(CACHE_DB);
+        if (r) {
+          const monthMap = {};
+          for (const row of r.by_month) {
+            if (!monthMap[row.month]) monthMap[row.month] = { count: 0, editors: {} };
+            monthMap[row.month].count += row.count;
+            monthMap[row.month].editors[row.source] = row.count;
+          }
+          return {
+            totalChats: r.total_chats,
+            editors: Object.entries(r.by_source).map(([id, count]) => ({ id, count })),
+            byMode: r.by_mode,
+            byMonth: Object.keys(monthMap).sort().map(m => ({ month: m, ...monthMap[m] })),
+            topProjects: r.top_folders.map(p => ({
+              name: p.folder.split(/[/\\]/).slice(-2).join('/'),
+              fullPath: p.folder,
+              count: p.count,
+            })),
+            oldestChat: r.oldest_ts,
+            newestChat: r.newest_ts,
+          };
+        }
+      }
+    } catch { /* fall through to SQLite */ }
+  }
   // Build conditions dynamically to support editor + date range filters
   const conditions = [];
   const params = [];
